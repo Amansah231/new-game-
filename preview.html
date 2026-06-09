@@ -1,0 +1,2977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Cyber Sky Defender</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+/* ── RESET ── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+@import url("https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700;900&display=swap");
+
+:root {
+  --bg: #05080f;
+  --panel: #090e1a;
+  --border: #1a2a4a;
+  --accent: #00e5ff;
+  --green: #00ff9d;
+  --red: #ff2d55;
+  --yellow: #ffd600;
+  --orange: #ff9800;
+  --purple: #b44fff;
+  --text: #c8daf5;
+  --dim: #4a6080;
+  --glow: 0 0 12px #00e5ff88;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Share Tech Mono", monospace;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ══════════════════════════════════
+   AUTH SCREEN
+══════════════════════════════════ */
+.auth-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 50% 20%,
+      rgba(0, 229, 255, 0.15),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 85% 10%,
+      rgba(180, 79, 255, 0.16),
+      transparent 22%
+    ),
+    linear-gradient(180deg, #02050b 0%, #07111f 55%, #02050b 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.auth-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.auth-overlay.success {
+  animation: authFade 0.9s ease forwards;
+}
+
+.auth-grid,
+.auth-haze,
+.auth-shell,
+.auth-visual,
+.auth-card {
+  position: absolute;
+}
+
+.auth-grid {
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0, 229, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.08),
+    rgba(0, 0, 0, 0.7),
+    rgba(0, 0, 0, 0.08)
+  );
+  animation: gridDrift 14s linear infinite;
+}
+
+.auth-haze {
+  width: 42vmax;
+  height: 42vmax;
+  border-radius: 50%;
+  filter: blur(24px);
+  opacity: 0.45;
+  animation: hazePulse 8s ease-in-out infinite;
+}
+
+.auth-haze-left {
+  left: -12vmax;
+  bottom: -8vmax;
+  background: radial-gradient(circle, rgba(0, 229, 255, 0.22), transparent 66%);
+}
+
+.auth-haze-right {
+  right: -10vmax;
+  top: -8vmax;
+  background: radial-gradient(
+    circle,
+    rgba(180, 79, 255, 0.22),
+    transparent 66%
+  );
+  animation-delay: -3s;
+}
+
+.auth-shell {
+  position: relative;
+  width: min(980px, 94vw);
+  min-height: min(640px, 88vh);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  align-items: center;
+  padding: 24px;
+  animation: authRise 0.9s cubic-bezier(0.22, 0.68, 0.18, 1) both;
+}
+
+.auth-visual {
+  position: relative;
+  min-height: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-visual::before {
+  content: "";
+  position: absolute;
+  inset: 18% 10%;
+  border: 1px solid rgba(0, 229, 255, 0.16);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 0 60px rgba(0, 229, 255, 0.08),
+    0 0 40px rgba(180, 79, 255, 0.12);
+  transform: perspective(800px) rotateX(64deg) rotateZ(-18deg);
+}
+
+.auth-core-ring,
+.auth-core,
+.auth-orbit,
+.auth-scan,
+.auth-shard {
+  position: absolute;
+}
+
+.auth-core-ring {
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 229, 255, 0.24);
+  box-shadow:
+    0 0 24px rgba(0, 229, 255, 0.16),
+    inset 0 0 24px rgba(180, 79, 255, 0.14);
+  animation: ringSpin 16s linear infinite;
+}
+
+.auth-core {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(0, 229, 255, 0.85) 28%,
+    rgba(0, 70, 120, 0.85) 62%,
+    rgba(0, 0, 0, 0) 78%
+  );
+  box-shadow:
+    0 0 32px rgba(0, 229, 255, 0.7),
+    0 0 90px rgba(180, 79, 255, 0.35);
+  animation: corePulse 3.2s ease-in-out infinite;
+}
+
+.auth-orbit {
+  border: 1px solid rgba(0, 229, 255, 0.24);
+  border-radius: 50%;
+  animation: ringSpin 9s linear infinite;
+}
+
+.orbit-a {
+  width: 340px;
+  height: 340px;
+}
+
+.orbit-b {
+  width: 430px;
+  height: 430px;
+  animation-direction: reverse;
+  animation-duration: 13s;
+}
+
+.auth-scan {
+  inset: 50% auto auto 50%;
+  width: 440px;
+  height: 3px;
+  margin-left: -220px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 229, 255, 0.95),
+    rgba(180, 79, 255, 0.2),
+    transparent
+  );
+  box-shadow: 0 0 22px rgba(0, 229, 255, 0.65);
+  animation: scanSweep 2.8s linear infinite;
+}
+
+.auth-shard {
+  width: 16px;
+  height: 70px;
+  border-radius: 18px;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 229, 255, 0.85),
+    rgba(180, 79, 255, 0.15)
+  );
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.45);
+  opacity: 0.85;
+  animation: shardFloat 4.5s ease-in-out infinite;
+}
+
+.shard-one {
+  transform: translate(-190px, -120px) rotate(28deg);
+}
+.shard-two {
+  transform: translate(178px, -20px) rotate(-18deg);
+  animation-delay: -1.6s;
+}
+.shard-three {
+  transform: translate(-120px, 160px) rotate(10deg);
+  animation-delay: -3.2s;
+}
+
+.auth-card {
+  position: relative;
+  z-index: 1;
+  margin-left: auto;
+  width: min(100%, 460px);
+  padding: 30px 28px 26px;
+  border: 1px solid rgba(0, 229, 255, 0.18);
+  border-top: 3px solid var(--accent);
+  background: linear-gradient(
+    180deg,
+    rgba(9, 14, 26, 0.92),
+    rgba(5, 8, 15, 0.96)
+  );
+  box-shadow:
+    0 0 0 1px rgba(180, 79, 255, 0.08),
+    0 24px 80px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(14px);
+}
+
+.auth-eyebrow {
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: var(--dim);
+  margin-bottom: 10px;
+}
+
+.auth-card h1 {
+  font-size: clamp(28px, 4.2vw, 44px);
+  line-height: 1.05;
+  margin-bottom: 12px;
+  text-shadow: 0 0 30px rgba(0, 229, 255, 0.2);
+}
+
+.auth-copy {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text);
+  opacity: 0.88;
+  margin-bottom: 22px;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.auth-field label {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--dim);
+}
+
+.auth-field input {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: rgba(3, 8, 15, 0.72);
+  color: var(--text);
+  padding: 14px 16px;
+  border-radius: 3px;
+  font-family: "Share Tech Mono", monospace;
+  font-size: 15px;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.auth-field input:focus {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 3px rgba(0, 229, 255, 0.1),
+    0 0 20px rgba(0, 229, 255, 0.12);
+  transform: translateY(-1px);
+}
+
+.auth-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.auth-primary,
+.auth-secondary {
+  flex: 1 1 160px;
+}
+
+.auth-status {
+  margin-top: 18px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--green);
+  min-height: 20px;
+}
+
+.auth-status.error {
+  color: var(--red);
+}
+
+.auth-registry {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.registry-title {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--dim);
+  margin-bottom: 12px;
+}
+
+.registry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 170px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.registry-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(26, 42, 74, 0.9);
+  background: rgba(5, 8, 15, 0.55);
+  border-radius: 3px;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.registry-row span:last-child {
+  color: var(--accent);
+  letter-spacing: 2px;
+}
+
+@keyframes authRise {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes authFade {
+  to {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes gridDrift {
+  from {
+    background-position:
+      0 0,
+      0 0;
+  }
+  to {
+    background-position:
+      0 64px,
+      64px 0;
+  }
+}
+
+@keyframes hazePulse {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 0.6;
+  }
+}
+
+@keyframes ringSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes corePulse {
+  0%,
+  100% {
+    transform: scale(0.96);
+    filter: hue-rotate(0deg);
+  }
+  50% {
+    transform: scale(1.03);
+    filter: hue-rotate(12deg);
+  }
+}
+
+@keyframes scanSweep {
+  0% {
+    transform: translate(-50%, -260px) scaleX(0.85);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, 260px) scaleX(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes shardFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(18deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(-8deg);
+  }
+}
+
+/* ── SCANLINE ── */
+.scanline {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(0, 0, 0, 0.1) 3px,
+    rgba(0, 0, 0, 0.1) 4px
+  );
+}
+
+/* ══════════════════════════════════
+   INTRO SCREEN
+══════════════════════════════════ */
+#introScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+}
+
+#skyCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.intro-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    to bottom,
+    rgba(5, 8, 15, 0.3) 0%,
+    rgba(5, 8, 15, 0.75) 100%
+  );
+}
+
+.intro-content {
+  text-align: center;
+  padding: 28px 24px;
+  max-width: 520px;
+  width: 92%;
+  animation: introFadeIn 1.2s ease forwards;
+}
+
+@keyframes introFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.classified-stamp {
+  display: inline-block;
+  border: 2px solid var(--red);
+  color: var(--red);
+  font-family: "Orbitron", monospace;
+  font-size: 11px;
+  letter-spacing: 6px;
+  padding: 4px 14px;
+  margin-bottom: 14px;
+  opacity: 0.85;
+  transform: rotate(-2deg);
+}
+
+.intro-subtitle {
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: var(--dim);
+  margin-bottom: 16px;
+}
+
+.intro-title {
+  font-family: "Orbitron", monospace;
+  font-weight: 900;
+  line-height: 1.05;
+  margin-bottom: 20px;
+}
+
+.intro-title .line1 {
+  display: block;
+  font-size: clamp(28px, 8vw, 56px);
+  color: #e8f4ff;
+  text-shadow: 0 0 30px #00e5ff33;
+}
+
+.intro-title .line2 {
+  display: block;
+  font-size: clamp(28px, 8vw, 56px);
+  color: var(--accent);
+  text-shadow:
+    0 0 30px #00e5ffaa,
+    0 0 60px #00e5ff44;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    text-shadow:
+      0 0 30px #00e5ffaa,
+      0 0 60px #00e5ff44;
+  }
+  50% {
+    text-shadow:
+      0 0 50px #00e5ffcc,
+      0 0 90px #00e5ff66;
+  }
+}
+
+.intro-divider {
+  width: 60px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  margin: 0 auto 18px;
+}
+
+.intro-desc {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text);
+  margin-bottom: 24px;
+  opacity: 0.85;
+}
+
+.intro-stats {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  margin-bottom: 30px;
+}
+
+.istat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.istat-val {
+  font-family: "Orbitron", monospace;
+  font-size: 22px;
+  color: var(--accent);
+  text-shadow: var(--glow);
+}
+
+.istat-label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--dim);
+}
+
+/* Launch button */
+.launch-btn {
+  position: relative;
+  font-family: "Orbitron", monospace;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  padding: 16px 44px;
+  background: transparent;
+  color: var(--accent);
+  border: 2px solid var(--accent);
+  cursor: pointer;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 18px;
+  transition: all 0.25s ease;
+  box-shadow:
+    0 0 20px #00e5ff33,
+    inset 0 0 20px #00e5ff0a;
+}
+
+.launch-btn:hover,
+.launch-btn:active {
+  background: var(--accent);
+  color: var(--bg);
+  box-shadow: 0 0 40px #00e5ff88;
+}
+
+.btn-glow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 229, 255, 0.15) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: shimmer 2.5s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+.intro-warning {
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 1px;
+  animation: blink 2s step-end infinite;
+}
+
+.menu-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.fade-out {
+  animation: fadeOut 0.85s ease forwards !important;
+}
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+/* ══════════════════════════════════
+   GAME SCREEN
+══════════════════════════════════ */
+#gameScreen {
+  min-height: 100vh;
+  position: relative;
+}
+
+#bgCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 14px 32px;
+}
+
+/* ── HEADER ── */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 14px;
+  margin-bottom: 12px;
+}
+
+.game-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+.tag {
+  font-size: 11px;
+  color: var(--dim);
+  letter-spacing: 2px;
+  display: block;
+  margin-bottom: 6px;
+}
+
+h1 {
+  font-family: "Orbitron", monospace;
+  font-size: clamp(15px, 3.6vw, 24px);
+  font-weight: 900;
+  color: #e8f4ff;
+}
+
+h1 .accent {
+  color: var(--accent);
+  text-shadow: var(--glow);
+}
+
+.status-block {
+  display: flex;
+  gap: 20px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--dim);
+}
+
+.value {
+  font-family: "Orbitron", monospace;
+  font-size: 20px;
+  color: var(--accent);
+  text-shadow: var(--glow);
+}
+
+.value.big {
+  font-size: 26px;
+}
+.value.accent {
+  color: var(--accent);
+}
+
+.health-bar-wrap {
+  width: 100px;
+  height: 7px;
+  background: #111d2e;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.health-bar {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--green), var(--accent));
+  border-radius: 2px;
+  transition:
+    width 0.5s ease,
+    background 0.5s ease;
+}
+
+/* ── SECURITY LEVEL BAR ── */
+.sec-level-bar {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--purple);
+  padding: 9px 14px;
+  margin-bottom: 12px;
+}
+
+.sec-level-track {
+  height: 6px;
+  background: #111d2e;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.sec-level-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--purple));
+  border-radius: 3px;
+  transition: width 0.6s cubic-bezier(0.22, 0.68, 0, 1.2);
+}
+
+.sec-level-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--dim);
+  margin-bottom: 8px;
+}
+
+.sec-level-badges {
+  display: flex;
+  justify-content: space-between;
+}
+
+.badge {
+  font-size: 20px;
+  filter: drop-shadow(0 0 6px #b44fff88);
+  transition: all 0.3s ease;
+  cursor: default;
+}
+
+.badge.locked {
+  filter: grayscale(1) brightness(0.3);
+}
+
+/* ── ALERT PANEL ── */
+.alert-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  min-height: 92px;
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+
+.alert-panel.danger {
+  border-left-color: var(--red);
+  box-shadow: 0 0 20px #ff2d5533;
+}
+
+.alert-header {
+  font-family: "Orbitron", monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--accent);
+  margin-bottom: 10px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+#attackText {
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.timer-bar-wrap {
+  margin-top: 12px;
+  height: 4px;
+  background: #111d2e;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.timer-bar {
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width linear;
+}
+
+/* ── CHOICES ── */
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.choice-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: "Share Tech Mono", monospace;
+  font-size: 15px;
+  padding: 12px 15px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.18s ease;
+  letter-spacing: 0.3px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.choice-btn::before {
+  content: "▷ ";
+  color: var(--dim);
+  transition: color 0.18s;
+}
+
+.choice-btn:hover,
+.choice-btn:active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: #00e5ff0a;
+  box-shadow: inset 0 0 20px #00e5ff08;
+}
+
+.choice-btn:hover::before,
+.choice-btn:active::before {
+  color: var(--accent);
+}
+
+.choice-btn.correct {
+  border-color: var(--green);
+  color: var(--green);
+  background: #00ff9d0a;
+}
+
+.choice-btn.wrong {
+  border-color: var(--red);
+  color: var(--red);
+  background: #ff2d550a;
+}
+
+/* ── FEEDBACK ── */
+.feedback {
+  min-height: 22px;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  color: var(--green);
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+/* ── CONTROLS ── */
+.controls {
+  text-align: center;
+}
+
+.start-btn {
+  font-family: "Orbitron", monospace;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  padding: 13px 34px;
+  background: transparent;
+  color: var(--accent);
+  border: 2px solid var(--accent);
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 12px #00e5ff22;
+  touch-action: manipulation;
+}
+
+.start-btn:hover,
+.start-btn:active {
+  background: var(--accent);
+  color: var(--bg);
+  box-shadow: 0 0 24px #00e5ff66;
+}
+
+.menu-btn,
+.toggle-btn {
+  font-family: "Orbitron", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  padding: 11px 16px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 12px #00e5ff14;
+}
+
+.menu-btn:hover,
+.menu-btn:active,
+.toggle-btn:hover,
+.toggle-btn:active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: #00e5ff0a;
+}
+
+.menu-btn.secondary {
+  color: var(--accent);
+}
+
+.menu-btn.danger {
+  color: var(--red);
+}
+
+.menu-btn.danger:hover,
+.menu-btn.danger:active {
+  border-color: var(--red);
+  background: #ff2d550a;
+  color: var(--red);
+}
+
+.menu-overlay {
+  backdrop-filter: blur(5px);
+}
+
+.menu-box {
+  max-width: 460px;
+  width: 92%;
+}
+
+.menu-box h2 {
+  font-family: "Orbitron", monospace;
+  font-size: 24px;
+  color: var(--accent);
+  margin-bottom: 14px;
+  text-shadow: var(--glow);
+}
+
+.menu-box p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text);
+  margin-bottom: 18px;
+}
+
+.menu-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.menu-stack.compact {
+  margin-top: 18px;
+}
+
+.options-box {
+  max-width: 520px;
+}
+
+.option-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.option-row span:first-child {
+  color: var(--dim);
+}
+
+.option-hint {
+  align-items: flex-start;
+}
+
+.option-hint span:last-child {
+  color: var(--text);
+  text-align: right;
+  max-width: 60%;
+}
+
+.toggle-btn.active {
+  border-color: var(--green);
+  color: var(--green);
+  box-shadow: 0 0 14px #00ff9d22;
+}
+
+/* ── LOG ── */
+.log {
+  margin-top: 20px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  font-size: 11px;
+  color: var(--dim);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 88px;
+  overflow-y: auto;
+}
+
+.log .entry {
+  display: flex;
+  gap: 10px;
+}
+.log .entry .ts {
+  color: #2a4060;
+  flex-shrink: 0;
+}
+.log .entry.good .msg {
+  color: var(--green);
+}
+.log .entry.bad .msg {
+  color: var(--red);
+}
+.log .entry.info .msg {
+  color: var(--accent);
+}
+.log .entry.warn .msg {
+  color: var(--yellow);
+}
+
+/* ── LEVEL UP POPUP ── */
+.levelup-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 200;
+  background: var(--panel);
+  border: 2px solid var(--purple);
+  padding: 32px 44px;
+  text-align: center;
+  box-shadow: 0 0 60px #b44fff55;
+  animation: levelupAnim 0.5s cubic-bezier(0.22, 0.68, 0, 1.3) forwards;
+}
+
+.levelup-popup.celebrate {
+  animation: elitePop 0.7s cubic-bezier(0.22, 0.9, 0.2, 1.25) forwards;
+}
+
+.levelup-popup.elite-celebration {
+  border-color: var(--yellow);
+  box-shadow:
+    0 0 26px #ffd60055,
+    0 0 90px #00e5ff44;
+}
+
+@keyframes levelupAnim {
+  from {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes elitePop {
+  0% {
+    transform: translate(-50%, -50%) scale(0.45) rotate(-4deg);
+    opacity: 0;
+  }
+  55% {
+    transform: translate(-50%, -50%) scale(1.08) rotate(2deg);
+    opacity: 1;
+  }
+  75% {
+    transform: translate(-50%, -50%) scale(0.98) rotate(-1deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.levelup-icon {
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+.levelup-title {
+  font-family: "Orbitron", monospace;
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: var(--purple);
+  margin-bottom: 6px;
+}
+.levelup-name {
+  font-family: "Orbitron", monospace;
+  font-size: 26px;
+  color: #fff;
+  text-shadow: 0 0 20px var(--purple);
+  margin-bottom: 8px;
+}
+.levelup-msg {
+  font-size: 12px;
+  color: var(--text);
+}
+
+.levelup-popup.elite-celebration .levelup-icon {
+  animation: crownBounce 1s ease-in-out infinite;
+}
+
+.levelup-popup.elite-celebration .levelup-name {
+  color: var(--yellow);
+  text-shadow: 0 0 20px #ffd60099;
+}
+
+.levelup-popup.elite-celebration .levelup-msg {
+  color: #f6fbff;
+}
+
+@keyframes crownBounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.06);
+  }
+}
+
+/* ── GAME OVER OVERLAY ── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(5, 8, 15, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.overlay-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  padding: 40px 44px;
+  text-align: center;
+  max-width: 400px;
+  width: 90%;
+}
+
+.overlay-box h2 {
+  font-family: "Orbitron", monospace;
+  font-size: 24px;
+  color: var(--accent);
+  margin-bottom: 18px;
+  text-shadow: var(--glow);
+}
+
+.overlay-stats {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+
+.ostat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ostat-val {
+  font-family: "Orbitron", monospace;
+  font-size: 26px;
+  color: var(--accent);
+}
+.ostat-label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--dim);
+}
+
+.overlay-box p {
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 24px;
+  color: var(--text);
+}
+
+.overlay-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ── ANIMATIONS ── */
+.blink {
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(7px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.shake {
+  animation: shake 0.4s ease;
+}
+
+/* ── MOBILE TWEAKS ── */
+@media (max-width: 500px) {
+  .auth-shell {
+    grid-template-columns: 1fr;
+    min-height: 100vh;
+    padding: 18px 12px;
+  }
+  .auth-visual {
+    min-height: 260px;
+  }
+  .auth-card {
+    margin-left: 0;
+    width: 100%;
+    padding: 24px 18px 22px;
+  }
+  .auth-core-ring {
+    width: 200px;
+    height: 200px;
+  }
+  .orbit-a {
+    width: 270px;
+    height: 270px;
+  }
+  .orbit-b {
+    width: 340px;
+    height: 340px;
+  }
+  .auth-scan {
+    width: 300px;
+    margin-left: -150px;
+  }
+  .auth-shard {
+    display: none;
+  }
+  .container {
+    padding: 14px 12px 30px;
+  }
+  header {
+    gap: 10px;
+  }
+  .status-block {
+    gap: 14px;
+  }
+  .value.big {
+    font-size: 22px;
+  }
+  .health-bar-wrap {
+    width: 80px;
+  }
+  .intro-stats {
+    gap: 16px;
+  }
+  .istat-val {
+    font-size: 18px;
+  }
+  .overlay-box {
+    padding: 28px 20px;
+  }
+  .launch-btn {
+    padding: 14px 28px;
+    font-size: 12px;
+  }
+  .game-controls {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .menu-btn,
+  .toggle-btn {
+    font-size: 10px;
+    padding: 10px 12px;
+  }
+  .menu-box h2 {
+    font-size: 20px;
+  }
+  .option-row {
+    font-size: 11px;
+  }
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 2px;
+}
+
+</style>
+</head>
+<body>
+
+  <!-- ══ AUTH SCREEN ══ -->
+  <div id="authOverlay" class="auth-overlay visible">
+    <div class="auth-grid"></div>
+    <div class="auth-haze auth-haze-left"></div>
+    <div class="auth-haze auth-haze-right"></div>
+    <div class="auth-shell">
+      <div class="auth-visual" aria-hidden="true">
+        <div class="auth-orbit orbit-a"></div>
+        <div class="auth-orbit orbit-b"></div>
+        <div class="auth-core-ring"></div>
+        <div class="auth-core"></div>
+        <div class="auth-scan"></div>
+        <div class="auth-shard shard-one"></div>
+        <div class="auth-shard shard-two"></div>
+        <div class="auth-shard shard-three"></div>
+      </div>
+      <div class="auth-card">
+        <div class="auth-eyebrow">SECURE COMMAND PORTAL</div>
+        <h2 id="authWelcome">WELCOME, CYBER SKY DEFENDER</h2>
+        <p class="auth-copy">Register a new ID or log in to continue defending the cyber skies.</p>
+
+        <div class="auth-field">
+          <label for="authId">COMMANDER ID</label>
+          <input id="authId" type="text" autocomplete="username" maxlength="24" placeholder="Enter ID">
+        </div>
+
+        <div class="auth-field">
+          <label for="authPassword">PASSWORD</label>
+          <input id="authPassword" type="password" autocomplete="current-password" maxlength="32" placeholder="Enter password">
+        </div>
+
+        <div class="auth-actions">
+          <button class="start-btn auth-primary" onclick="loginId()">LOGIN</button>
+          <button class="menu-btn auth-secondary" onclick="registerId()">CREATE ID</button>
+        </div>
+
+        <div id="authStatus" class="auth-status">Saved IDs are stored locally in this browser.</div>
+
+        <div class="auth-registry">
+          <div class="registry-title">REGISTERED IDS</div>
+          <div class="registry-list" id="idRegistry"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ INTRO SCREEN ══ -->
+  <div id="introScreen">
+    <canvas id="skyCanvas"></canvas>
+    <div class="intro-overlay">
+      <div class="intro-content" id="introContent">
+        <div class="classified-stamp">TOP SECRET</div>
+        <div class="intro-subtitle">CYBER SKY COMMAND</div>
+        <h1 class="intro-title">
+          <span class="line1">CYBER SKY</span>
+          <span class="line2">DEFENDER</span>
+        </h1>
+        <div class="intro-divider"></div>
+        <p class="intro-desc">
+          Enemy hackers are targeting critical city infrastructure.<br>
+          You are the last line of defense. Respond fast. Respond smart.
+        </p>
+        <div class="intro-stats">
+          <div class="istat"><span class="istat-val">5</span><span class="istat-label">SECURITY LEVELS</span></div>
+          <div class="istat"><span class="istat-val">10s</span><span class="istat-label">PER ATTACK</span></div>
+          <div class="istat"><span class="istat-val">8+</span><span class="istat-label">THREAT TYPES</span></div>
+        </div>
+        <div class="menu-actions">
+          <button class="launch-btn" id="launchBtn" onclick="enterGame()">
+            <span class="btn-text">⚡ LAUNCH DEFENSE</span>
+            <span class="btn-glow"></span>
+          </button>
+        </div>
+        <div class="intro-warning">⚠ All systems nominal — awaiting commander authorization</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ GAME SCREEN ══ -->
+  <div id="gameScreen" style="display:none;">
+    <div class="scanline"></div>
+    <canvas id="bgCanvas"></canvas>
+
+    <div class="container">
+
+      <!-- HEADER -->
+      <header>
+        <div class="title-block">
+          <span class="tag">// CYBER SKY DEFENDER v1.0</span>
+          <h1>CYBER SKY <span class="accent">DEFENDER</span></h1>
+        </div>
+        <div class="status-block">
+          <div class="stat">
+            <span class="label">HEALTH</span>
+            <div class="health-bar-wrap">
+              <div class="health-bar" id="healthBar"></div>
+            </div>
+            <span class="value" id="health">100</span><span class="label">%</span>
+          </div>
+          <div class="stat">
+            <span class="label">SCORE</span>
+            <span class="value big" id="score">0</span>
+          </div>
+          <div class="stat">
+            <span class="label">SEC LEVEL</span>
+            <span class="value big accent" id="secLevel">1</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- SECURITY LEVEL BAR -->
+      <div class="sec-level-bar" id="secLevelBar">
+        <div class="sec-level-track">
+          <div class="sec-level-fill" id="secLevelFill"></div>
+        </div>
+        <div class="sec-level-labels">
+          <span>ROOKIE</span><span>AGENT</span><span>SPECIALIST</span><span>COMMANDER</span><span>ELITE</span>
+        </div>
+        <div class="sec-level-badges" id="secBadges">
+          <span class="badge" id="badge1">🔰</span>
+          <span class="badge locked" id="badge2">🛡️</span>
+          <span class="badge locked" id="badge3">⚔️</span>
+          <span class="badge locked" id="badge4">🎖️</span>
+          <span class="badge locked" id="badge5">👑</span>
+        </div>
+      </div>
+
+      <!-- MAIN -->
+      <main>
+        <div class="alert-panel" id="alertPanel">
+          <div class="alert-header">
+            <span class="blink">▶</span>
+            <span id="alertType">SYSTEM IDLE</span>
+            <span class="blink">◀</span>
+          </div>
+          <p id="attackText">Press START to begin defending the sky.</p>
+          <div class="timer-bar-wrap" id="timerWrap" style="display:none;">
+            <div class="timer-bar" id="timerBar"></div>
+          </div>
+        </div>
+
+        <div class="choices" id="choices" style="display:none;">
+          <button class="choice-btn" id="btn0" onclick="chooseAction(0)"></button>
+          <button class="choice-btn" id="btn1" onclick="chooseAction(1)"></button>
+          <button class="choice-btn" id="btn2" onclick="chooseAction(2)"></button>
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <div class="controls">
+          <button class="start-btn" id="startBtn" onclick="startGame()">⚡ START GAME</button>
+        </div>
+      </main>
+
+      <!-- LOG -->
+      <footer>
+        <div id="log" class="log"></div>
+      </footer>
+    </div>
+
+    <!-- LEVEL UP POPUP -->
+    <div class="levelup-popup" id="levelupPopup" style="display:none;">
+      <div class="levelup-inner">
+        <div class="levelup-icon" id="levelupIcon">🛡️</div>
+        <div class="levelup-title">SECURITY LEVEL UP!</div>
+        <div class="levelup-name" id="levelupName">AGENT</div>
+        <div class="levelup-msg" id="levelupMsg">Threats now move faster!</div>
+      </div>
+    </div>
+
+    <!-- PAUSE MENU -->
+    <div class="overlay menu-overlay" id="pauseOverlay" style="display:none;">
+      <div class="overlay-box menu-box">
+        <h2>PAUSED</h2>
+        <p>Game is stopped. Resume when ready or adjust settings.</p>
+        <div class="menu-stack">
+          <button class="start-btn" onclick="resumeGame()">RESUME</button>
+          <button class="menu-btn" onclick="restartGame()">RESTART</button>
+          <button class="menu-btn danger" onclick="returnToMainMenu()">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OPTIONS MENU -->
+    <div class="overlay menu-overlay" id="optionsOverlay" style="display:none;">
+      <div class="overlay-box menu-box options-box">
+        <h2>OPTIONS</h2>
+        <p>Control the game without changing the rules.</p>
+        <div class="option-row">
+          <span>BACKGROUND MUSIC</span>
+          <button class="toggle-btn" id="musicToggleBtn" onclick="toggleMusic()">ON</button>
+        </div>
+        <div class="option-row">
+          <span>SOUND EFFECTS</span>
+          <button class="toggle-btn" id="sfxToggleBtn" onclick="toggleSfx()">ON</button>
+        </div>
+        <div class="option-row option-hint">
+          <span>KEYBOARD</span>
+          <span>Arrows = navigate, Enter = select, Esc = pause</span>
+        </div>
+        <div class="menu-stack compact">
+          <button class="start-btn" onclick="closeOptionsMenu()">DONE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER OVERLAY -->
+    <div class="overlay" id="overlay" style="display:none;">
+      <div class="overlay-box">
+        <h2 id="overlayTitle"></h2>
+        <div class="overlay-stats" id="overlayStats"></div>
+        <p id="overlayMsg"></p>
+        <div class="overlay-actions">
+          <button class="start-btn" onclick="restartGame()">↺ PLAY AGAIN</button>
+          <button class="menu-btn danger" id="quitBtn" onclick="returnToMainMenu()" style="display:none;">QUIT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script src="script.js"></script>
+<script>
+const AUTH_STORAGE_KEY = 'cyber-sky-defender-auth-users';
+const ACTIVE_USER_KEY = 'cyber-sky-defender-active-user';
+
+const defaultUsers = [
+  { id: 'sky-commander', password: 'defender' }
+];
+
+function safeParse(json, fallback) {
+  try {
+    const parsed = JSON.parse(json);
+    return Array.isArray(parsed) ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function loadUsers() {
+  const stored = safeParse(localStorage.getItem(AUTH_STORAGE_KEY), null);
+  if (stored && stored.length) return stored;
+  localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(defaultUsers));
+  return [...defaultUsers];
+}
+
+function saveUsers(users) {
+  localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(users));
+}
+
+function getActiveUser() {
+  return localStorage.getItem(ACTIVE_USER_KEY) || '';
+}
+
+function setActiveUser(userId) {
+  localStorage.setItem(ACTIVE_USER_KEY, userId);
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function openLoginPanel() {
+  const overlay = document.getElementById('authOverlay');
+  overlay.classList.remove('success');
+  overlay.classList.add('visible');
+  renderRegistry();
+  const lastUser = getActiveUser();
+  if (lastUser) document.getElementById('authId').value = lastUser;
+}
+
+function closeLoginPanel() {
+  const overlay = document.getElementById('authOverlay');
+  overlay.classList.remove('visible');
+}
+
+function renderRegistry() {
+  const users = loadUsers();
+  const registry = document.getElementById('idRegistry');
+  registry.innerHTML = users
+    .map(user => `<div class="registry-row"><span>${escapeHtml(user.id)}</span><span>LOCKED</span></div>`)
+    .join('');
+}
+
+function setAuthMessage(text, isError = false) {
+  const status = document.getElementById('authStatus');
+  status.textContent = text;
+  status.classList.toggle('error', isError);
+}
+
+function registerId() {
+  const idField = document.getElementById('authId');
+  const passField = document.getElementById('authPassword');
+  const id = idField.value.trim();
+  const password = passField.value;
+
+  if (!id || !password) {
+    setAuthMessage('Enter both commander ID and password.', true);
+    return;
+  }
+
+  const users = loadUsers();
+  if (users.some(user => user.id.toLowerCase() === id.toLowerCase())) {
+    setAuthMessage('That ID already exists. Use a different one or log in.', true);
+    return;
+  }
+
+  users.unshift({ id, password });
+  saveUsers(users);
+  setActiveUser(id);
+  renderRegistry();
+  setAuthMessage(`ID ${id} registered and stored in registry.`);
+  launchAuthSuccess(id);
+}
+
+function loginId() {
+  const idField = document.getElementById('authId');
+  const passField = document.getElementById('authPassword');
+  const id = idField.value.trim();
+  const password = passField.value;
+
+  if (!id || !password) {
+    setAuthMessage('Enter both commander ID and password.', true);
+    return;
+  }
+
+  const users = loadUsers();
+  const matchedUser = users.find(user => user.id.toLowerCase() === id.toLowerCase() && user.password === password);
+
+  if (!matchedUser) {
+    setAuthMessage('Invalid ID or password.', true);
+    return;
+  }
+
+  setActiveUser(matchedUser.id);
+  setAuthMessage(`Authorization confirmed. Welcome back, ${matchedUser.id}.`);
+  launchAuthSuccess(matchedUser.id);
+}
+
+function launchAuthSuccess(userId) {
+  const overlay = document.getElementById('authOverlay');
+  overlay.classList.add('success');
+  const badge = document.getElementById('authWelcome');
+  badge.textContent = `ACCESS GRANTED: ${userId}`;
+  setTimeout(() => {
+    closeLoginPanel();
+    if (typeof enterGame === 'function') enterGame();
+  }, 140);
+}
+
+function handleAuthEnter(event) {
+  if (event.key !== 'Enter') return;
+  const authOverlay = document.getElementById('authOverlay');
+  if (!authOverlay || !authOverlay.classList.contains('visible')) return;
+  event.preventDefault();
+  loginId();
+}
+
+window.addEventListener('keydown', handleAuthEnter);
+
+window.openLoginPanel = openLoginPanel;
+window.closeLoginPanel = closeLoginPanel;
+window.registerId = registerId;
+window.loginId = loginId;
+window.renderRegistry = renderRegistry;
+window.getActiveUser = getActiveUser;
+window.setActiveUser = setActiveUser;
+window.loadUsers = loadUsers;
+window.saveUsers = saveUsers;
+window.escapeHtml = escapeHtml;
+window.addEventListener('DOMContentLoaded', () => {
+  renderRegistry();
+  const overlay = document.getElementById('authOverlay');
+  if (overlay) overlay.classList.add('visible');
+  const active = getActiveUser();
+  if (active) document.getElementById('authId').value = active;
+});
+
+</script>
+<script>
+// ══════════════════════════════════════════════════════════════
+//  SECURITY LEVELS
+// ══════════════════════════════════════════════════════════════
+const SECURITY_LEVELS = [
+  { name: 'ROOKIE',     icon: '🔰', threshold: 0,    timeLimit: 12, damage: 15, msg: 'Welcome, Rookie. Learn the basics.' },
+  { name: 'AGENT',      icon: '🛡️', threshold: 200,  timeLimit: 10, damage: 18, msg: 'Promoted to Agent! Faster threats incoming.' },
+  { name: 'SPECIALIST', icon: '⚔️', threshold: 500,  timeLimit: 8,  damage: 20, msg: 'Specialist rank! Threats hit harder now.' },
+  { name: 'COMMANDER',  icon: '🎖️', threshold: 1000, timeLimit: 6,  damage: 25, msg: 'Commander! Elite-level response required.' },
+  { name: 'ELITE',      icon: '👑', threshold: 2000, timeLimit: 5,  damage: 30, msg: '👑 ELITE status achieved! Maximum threat level.' },
+];
+
+// ══════════════════════════════════════════════════════════════
+//  WIN / LOSE THRESHOLDS
+// ══════════════════════════════════════════════════════════════
+const WIN_SCORE  = 3000;   // reach this → YOU WIN
+const LOSE_SCORE = 0;      // health hits 0 → YOU LOSE
+
+// ══════════════════════════════════════════════════════════════
+//  ATTACK SCENARIOS  (options shuffled every game)
+// ══════════════════════════════════════════════════════════════
+const attacks = [
+  {
+    type: '🔴 RANSOMWARE DETECTED',
+    description: 'Hackers encrypted the city hospital database. Patient records are locked. Every second counts!',
+    options: ['Restore from secure backup', 'Pay the ransom demand', 'Ignore and hope it resolves'],
+    correct: 0,
+    explanation: '✔ Restoring from backup is the safest move — never pay ransom!'
+  },
+  {
+    type: '🔴 DDoS ATTACK',
+    description: 'The city traffic-light system is flooded with fake requests, causing gridlock across all districts.',
+    options: ['Block all malicious IPs', 'Shut down all traffic lights', 'Wait it out — do nothing'],
+    correct: 0,
+    explanation: '✔ Blocking malicious IPs stops the flood while keeping systems running.'
+  },
+  {
+    type: '🔴 PHISHING EMAIL',
+    description: 'A city employee received an email claiming to be the Mayor, asking for admin credentials!',
+    options: ['Delete and report it', 'Reply with credentials', 'Forward to all colleagues'],
+    correct: 0,
+    explanation: '✔ Always delete and immediately report phishing attempts.'
+  },
+  {
+    type: '🔴 POWER GRID INTRUSION',
+    description: 'An unknown device connected to the smart power grid is sending unusual commands to substations.',
+    options: ['Isolate the unknown device', 'Grant it full system access', 'Assume it is safe — ignore'],
+    correct: 0,
+    explanation: '✔ Isolating unknown devices prevents potential grid sabotage.'
+  },
+  {
+    type: '🔴 WATER SYSTEM HACK',
+    description: 'Chemical levels in the water treatment plant are being adjusted remotely — civilians at risk!',
+    options: ['Switch to manual control', 'Trust the automation', 'Shut off the entire water supply'],
+    correct: 0,
+    explanation: '✔ Manual control bypasses compromised systems and protects citizens.'
+  },
+  {
+    type: '🔴 CCTV NETWORK BREACH',
+    description: 'City security cameras are streaming live to an unknown external server. Privacy is at risk!',
+    options: ['Disconnect cameras immediately', 'Ignore — they are just cameras', 'Broadcast publicly to alert people'],
+    correct: 0,
+    explanation: '✔ Disconnecting prevents ongoing surveillance data theft.'
+  },
+  {
+    type: '🔴 TRANSPORT MALWARE',
+    description: 'Self-driving buses are receiving rogue navigation commands. They may deviate from safe routes!',
+    options: ['Push emergency clean update', 'Let them keep running', 'Permanently shut down all buses'],
+    correct: 0,
+    explanation: '✔ A clean update removes the malware and restores safe navigation.'
+  },
+  {
+    type: '🔴 FAKE EMERGENCY BROADCAST',
+    description: 'City emergency broadcasts hijacked! False evacuation orders are causing widespread panic.',
+    options: ['Override with correction broadcast', 'Stay completely silent', 'Shut down all broadcasts'],
+    correct: 0,
+    explanation: '✔ A correction broadcast stops panic while keeping communication channels open.'
+  },
+  {
+    type: '🔴 SMART METER HACK',
+    description: 'City smart electricity meters are being remotely manipulated — causing overloads in residential areas!',
+    options: ['Reset meters to defaults', 'Let it continue monitoring', 'Cut power to entire city'],
+    correct: 0,
+    explanation: '✔ Resetting meters removes the malicious commands and prevents overloads.'
+  },
+  {
+    type: '🔴 AI SYSTEM POISONING',
+    description: 'The city AI traffic management system has been fed corrupted training data — decisions now erratic!',
+    options: ['Roll back to last clean model', 'Let AI continue learning', 'Shut down all AI systems forever'],
+    correct: 0,
+    explanation: '✔ Rolling back to a clean model removes the corruption immediately.'
+  },
+];
+
+// ══════════════════════════════════════════════════════════════
+//  SHUFFLE HELPER — Fisher-Yates
+// ══════════════════════════════════════════════════════════════
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Build a shuffled deck each game — questions in random order,
+// AND each question's options shuffled (correct answer tracked)
+let deck = [];
+
+function buildDeck() {
+  const shuffledAttacks = shuffleArray(attacks);
+  deck = shuffledAttacks.map(attack => {
+    // Pair each option with whether it is the correct answer
+    const paired = attack.options.map((opt, i) => ({
+      text: opt,
+      isCorrect: i === attack.correct
+    }));
+    const shuffledPaired = shuffleArray(paired);
+    const newCorrectIdx  = shuffledPaired.findIndex(p => p.isCorrect);
+    return {
+      ...attack,
+      options: shuffledPaired.map(p => p.text),
+      correct: newCorrectIdx
+    };
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+//  GAME STATE
+// ══════════════════════════════════════════════════════════════
+let health       = 100;
+let score        = 0;
+let secLevelIdx  = 0;
+let deckIndex    = 0;
+let gameRunning  = false;
+let gamePaused   = false;
+let timerInterval= null;
+let timeLeft     = 0;
+let correctCount = 0;
+let wrongCount   = 0;
+let activeQuestion = false;
+let nextAttackTimeout = null;
+let nextAttackDeadline = 0;
+let nextAttackRemaining = null;
+
+const SETTINGS_KEY = 'cyber-sky-defender-settings';
+const defaultSettings = { musicEnabled: true, sfxEnabled: true };
+let settings = loadSettings();
+let audioContext = null;
+let musicInterval = null;
+let musicStep = 0;
+let optionsReturnTarget = 'main';
+
+// ── DOM REFS ──────────────────────────────────────────────────
+const healthEl     = document.getElementById('health');
+const healthBar    = document.getElementById('healthBar');
+const scoreEl      = document.getElementById('score');
+const secLevelEl   = document.getElementById('secLevel');
+const secFill      = document.getElementById('secLevelFill');
+const attackText   = document.getElementById('attackText');
+const alertType    = document.getElementById('alertType');
+const choicesDiv   = document.getElementById('choices');
+const btn0         = document.getElementById('btn0');
+const btn1         = document.getElementById('btn1');
+const btn2         = document.getElementById('btn2');
+const feedbackEl   = document.getElementById('feedback');
+const startBtn     = document.getElementById('startBtn');
+const timerWrap    = document.getElementById('timerWrap');
+const timerBar     = document.getElementById('timerBar');
+const overlay      = document.getElementById('overlay');
+const overlayTitle = document.getElementById('overlayTitle');
+const overlayMsg   = document.getElementById('overlayMsg');
+const overlayStats = document.getElementById('overlayStats');
+const quitBtn      = document.getElementById('quitBtn');
+const logEl        = document.getElementById('log');
+const levelupPopup = document.getElementById('levelupPopup');
+const levelupIcon  = document.getElementById('levelupIcon');
+const levelupName  = document.getElementById('levelupName');
+const levelupMsg2  = document.getElementById('levelupMsg');
+const pauseOverlay = document.getElementById('pauseOverlay');
+const optionsOverlay = document.getElementById('optionsOverlay');
+const musicToggleBtn = document.getElementById('musicToggleBtn');
+const sfxToggleBtn   = document.getElementById('sfxToggleBtn');
+
+function loadSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+    return { ...defaultSettings, ...saved };
+  } catch {
+    return { ...defaultSettings };
+  }
+}
+
+function saveSettings() {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch {
+    // ignore storage failures
+  }
+}
+
+function ensureAudioContext() {
+  const AudioCtor = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtor) return null;
+  if (!audioContext) audioContext = new AudioCtor();
+  if (audioContext.state === 'suspended') audioContext.resume();
+  return audioContext;
+}
+
+function playTone(frequency, duration, type, gainValue) {
+  const ctx = ensureAudioContext();
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.value = frequency;
+  gain.gain.value = 0;
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  const start = ctx.currentTime;
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(gainValue, start + 0.03);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  osc.start(start);
+  osc.stop(start + duration + 0.02);
+}
+
+function playSfx(kind = 'ui') {
+  if (!settings.sfxEnabled) return;
+  if (kind === 'good') {
+    playTone(880, 0.12, 'triangle', 0.06);
+    playTone(1174.66, 0.15, 'triangle', 0.045);
+  } else if (kind === 'bad') {
+    playTone(180, 0.16, 'sawtooth', 0.05);
+    playTone(120, 0.2, 'square', 0.035);
+  } else {
+    playTone(520, 0.08, 'square', 0.03);
+  }
+}
+
+function playMusicStep() {
+  if (!settings.musicEnabled || !gameRunning || gamePaused) return;
+  const ctx = ensureAudioContext();
+  if (!ctx) return;
+  const melody = [196, 247, 294, 392, 294, 247, 220, 262];
+  const bass = [98, 123.47, 110, 130.81];
+  const note = melody[musicStep % melody.length];
+  const bassNote = bass[musicStep % bass.length];
+
+  const lead = ctx.createOscillator();
+  const leadGain = ctx.createGain();
+  lead.type = 'triangle';
+  lead.frequency.value = note;
+  leadGain.gain.value = 0;
+  lead.connect(leadGain);
+  leadGain.connect(ctx.destination);
+
+  const low = ctx.createOscillator();
+  const lowGain = ctx.createGain();
+  low.type = 'sine';
+  low.frequency.value = bassNote;
+  lowGain.gain.value = 0;
+  low.connect(lowGain);
+  lowGain.connect(ctx.destination);
+
+  const start = ctx.currentTime;
+  leadGain.gain.setValueAtTime(0.0001, start);
+  leadGain.gain.exponentialRampToValueAtTime(0.028, start + 0.03);
+  leadGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.42);
+  lowGain.gain.setValueAtTime(0.0001, start);
+  lowGain.gain.exponentialRampToValueAtTime(0.012, start + 0.03);
+  lowGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.42);
+  lead.start(start);
+  low.start(start);
+  lead.stop(start + 0.45);
+  low.stop(start + 0.45);
+  musicStep++;
+}
+
+function startMusic() {
+  if (!settings.musicEnabled || !gameRunning || gamePaused) {
+    stopMusic();
+    return;
+  }
+  ensureAudioContext();
+  if (musicInterval) return;
+  musicStep = 0;
+  playMusicStep();
+  musicInterval = setInterval(playMusicStep, 520);
+}
+
+function stopMusic() {
+  if (musicInterval) {
+    clearInterval(musicInterval);
+    musicInterval = null;
+  }
+}
+
+function updateControlUI() {
+  musicToggleBtn.textContent = settings.musicEnabled ? 'ON' : 'OFF';
+  sfxToggleBtn.textContent = settings.sfxEnabled ? 'ON' : 'OFF';
+  musicToggleBtn.classList.toggle('active', settings.musicEnabled);
+  sfxToggleBtn.classList.toggle('active', settings.sfxEnabled);
+}
+
+function clearNextAttack() {
+  if (nextAttackTimeout) {
+    clearTimeout(nextAttackTimeout);
+    nextAttackTimeout = null;
+  }
+  nextAttackDeadline = 0;
+}
+
+function resumePendingAttack() {
+  if (!gameRunning || gamePaused || nextAttackRemaining == null) return;
+  const delay = Math.max(0, nextAttackRemaining);
+  nextAttackRemaining = null;
+  scheduleNext(delay);
+}
+
+function showPauseOverlay() {
+  pauseOverlay.style.display = 'flex';
+}
+
+function hidePauseOverlay() {
+  pauseOverlay.style.display = 'none';
+}
+
+function showOptionsOverlay() {
+  optionsOverlay.style.display = 'flex';
+}
+
+function hideOptionsOverlay() {
+  optionsOverlay.style.display = 'none';
+}
+
+function focusFirstButton(container) {
+  const buttons = Array.from(container.querySelectorAll('button')).filter(btn => btn.offsetParent !== null && !btn.disabled);
+  if (buttons.length) buttons[0].focus();
+}
+
+function moveFocus(buttons, direction) {
+  if (!buttons.length) return;
+  const currentIndex = buttons.indexOf(document.activeElement);
+  const nextIndex = currentIndex === -1 ? 0 : (currentIndex + direction + buttons.length) % buttons.length;
+  buttons[nextIndex].focus();
+}
+
+function getVisibleButtons(container) {
+  return Array.from(container.querySelectorAll('button')).filter(btn => btn.offsetParent !== null && !btn.disabled);
+}
+
+function handleKeyboardNavigation(event) {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const key = event.key.toLowerCase();
+  const authVisible = document.getElementById('authOverlay')?.classList.contains('visible');
+  if (authVisible) return;
+  const introVisible = document.getElementById('introScreen').style.display !== 'none';
+  const pauseVisible = pauseOverlay.style.display !== 'none';
+  const optionsVisible = optionsOverlay.style.display !== 'none';
+
+  if (optionsVisible) {
+    const buttons = getVisibleButtons(optionsOverlay);
+    if (key === 'arrowdown' || key === 'arrowright') { event.preventDefault(); moveFocus(buttons, 1); return; }
+    if (key === 'arrowup' || key === 'arrowleft') { event.preventDefault(); moveFocus(buttons, -1); return; }
+    if (key === 'enter' || key === ' ') { event.preventDefault(); (document.activeElement && document.activeElement.tagName === 'BUTTON' ? document.activeElement : buttons[0])?.click(); return; }
+    if (key === 'escape') { event.preventDefault(); closeOptionsMenu(); return; }
+  }
+
+  if (pauseVisible) {
+    const buttons = getVisibleButtons(pauseOverlay);
+    if (key === 'arrowdown' || key === 'arrowright') { event.preventDefault(); moveFocus(buttons, 1); return; }
+    if (key === 'arrowup' || key === 'arrowleft') { event.preventDefault(); moveFocus(buttons, -1); return; }
+    if (key === 'enter' || key === ' ') { event.preventDefault(); (document.activeElement && document.activeElement.tagName === 'BUTTON' ? document.activeElement : buttons[0])?.click(); return; }
+    if (key === 'escape' || key === 'p') { event.preventDefault(); resumeGame(); return; }
+  }
+
+  if (introVisible) {
+    if (key === 'enter' || key === ' ') { event.preventDefault(); enterGame(); return; }
+    if (key === 'o') { event.preventDefault(); openOptionsMenu(); return; }
+  }
+
+  if (gameRunning && !gamePaused) {
+    if (key === 'escape' || key === 'p') {
+      event.preventDefault();
+      pauseGame();
+      return;
+    }
+    if (choicesDiv.style.display !== 'none') {
+      const buttons = [btn0, btn1, btn2].filter(btn => !btn.disabled);
+      if (key === 'arrowdown' || key === 'arrowright') { event.preventDefault(); moveFocus(buttons, 1); return; }
+      if (key === 'arrowup' || key === 'arrowleft') { event.preventDefault(); moveFocus(buttons, -1); return; }
+      if (key === 'enter' || key === ' ') {
+        event.preventDefault();
+        (document.activeElement && document.activeElement.classList.contains('choice-btn') ? document.activeElement : buttons[0])?.click();
+        return;
+      }
+    }
+  }
+}
+
+document.addEventListener('keydown', handleKeyboardNavigation);
+
+pauseOverlay.addEventListener('click', event => {
+  if (event.target === pauseOverlay) resumeGame();
+});
+
+optionsOverlay.addEventListener('click', event => {
+  if (event.target === optionsOverlay) closeOptionsMenu();
+});
+
+updateControlUI();
+
+// ══════════════════════════════════════════════════════════════
+//  INTRO CANVAS — Airplane + City + Threats + Explosions
+// ══════════════════════════════════════════════════════════════
+const skyCanvas = document.getElementById('skyCanvas');
+const skyCtx    = skyCanvas.getContext('2d');
+let introRunning = true;
+let W, H, frameCount = 0;
+let introLoopToken = 0;
+let bgCanvasStarted = false;
+
+function resizeSky() {
+  W = skyCanvas.width  = window.innerWidth;
+  H = skyCanvas.height = window.innerHeight;
+}
+resizeSky();
+window.addEventListener('resize', resizeSky);
+
+const stars = Array.from({ length: 200 }, () => ({
+  x: Math.random(), y: Math.random() * 0.65,
+  r: Math.random() * 1.6 + 0.3,
+  speed: Math.random() * 0.0004 + 0.0001,
+  alpha: Math.random() * 0.8 + 0.2
+}));
+
+const buildings = Array.from({ length: 32 }, (_, i) => ({
+  x: i / 32 + Math.random() * 0.01,
+  w: 0.022 + Math.random() * 0.038,
+  h: 0.1 + Math.random() * 0.28,
+  windows: Array.from({ length: 40 }, () => ({
+    lit: Math.random() > 0.4,
+    blink: Math.random() > 0.88,
+    blinkTimer: Math.random() * 200
+  }))
+}));
+
+const plane = { x: -0.12, y: 0.35, vx: 0.0014, wobble: 0, trail: [] };
+const threats = [], missiles = [], explosions = [];
+let threatTimer = 0, missileTimer = 0;
+
+function spawnThreat() {
+  threats.push({
+    x: 1.06, y: 0.22 + Math.random() * 0.35,
+    vx: -(0.007 + Math.random() * 0.005),
+    vy: (Math.random() - 0.5) * 0.003,
+    alpha: 1, size: 3 + Math.random() * 2, trail: []
+  });
+}
+
+function spawnExplosion(x, y) {
+  explosions.push({
+    x, y, r: 0, alpha: 1,
+    particles: Array.from({ length: 8 }, () => ({
+      angle: Math.random() * Math.PI * 2,
+      dist: 0, speed: 0.003 + Math.random() * 0.004
+    }))
+  });
+}
+
+function fireMissile() {
+  missiles.push({ x: plane.x + 0.02, y: plane.y, vx: 0.025 });
+}
+
+function drawSky(token = introLoopToken) {
+  if (!introRunning || token !== introLoopToken) return;
+  requestAnimationFrame(() => drawSky(token));
+  frameCount++;
+  skyCtx.clearRect(0, 0, W, H);
+
+  // Sky
+  const sg = skyCtx.createLinearGradient(0, 0, 0, H);
+  sg.addColorStop(0, '#010408'); sg.addColorStop(0.55, '#030b18'); sg.addColorStop(1, '#0b1c34');
+  skyCtx.fillStyle = sg; skyCtx.fillRect(0, 0, W, H);
+
+  // Horizon glow
+  const hg = skyCtx.createRadialGradient(W*0.5,H*0.7,0,W*0.5,H*0.7,W*0.65);
+  hg.addColorStop(0,'rgba(0,80,180,0.2)'); hg.addColorStop(1,'transparent');
+  skyCtx.fillStyle = hg; skyCtx.fillRect(0, 0, W, H);
+
+  // Stars
+  stars.forEach(s => {
+    s.x -= s.speed; if (s.x < 0) s.x = 1;
+    const p = 0.6 + 0.4 * Math.sin(frameCount * 0.025 + s.x * 60);
+    skyCtx.beginPath(); skyCtx.arc(s.x*W, s.y*H, s.r, 0, Math.PI*2);
+    skyCtx.fillStyle = `rgba(180,220,255,${s.alpha*p})`; skyCtx.fill();
+  });
+
+  // Ground
+  const groundY = H * 0.72;
+  const gg = skyCtx.createLinearGradient(0,groundY,0,H);
+  gg.addColorStop(0,'#0d2040'); gg.addColorStop(1,'#060e1c');
+  skyCtx.fillStyle = gg; skyCtx.fillRect(0, groundY, W, H - groundY);
+  for (let i = 0; i < 5; i++) {
+    skyCtx.strokeStyle = `rgba(0,160,255,${0.05-i*0.008})`; skyCtx.lineWidth = 1;
+    skyCtx.beginPath(); skyCtx.moveTo(0,groundY+i*14); skyCtx.lineTo(W,groundY+i*14); skyCtx.stroke();
+  }
+
+  // Buildings
+  buildings.forEach(b => {
+    const bx=b.x*W, bw=b.w*W, bh=b.h*H, by=groundY-bh;
+    const bg = skyCtx.createLinearGradient(bx,by,bx+bw,by);
+    bg.addColorStop(0,'#0c1a2e'); bg.addColorStop(1,'#060e1c');
+    skyCtx.fillStyle=bg; skyCtx.fillRect(bx,by,bw,bh);
+    const cols=Math.max(2,Math.floor(bw/9)), rows=Math.max(3,Math.floor(bh/14));
+    const wW=(bw*0.5)/cols, wH=(bh*0.65)/rows;
+    const pX=(bw-cols*wW*1.9)/2, pY=bh*0.07;
+    b.windows.forEach((win,wi) => {
+      const col=wi%cols, row=Math.floor(wi/cols); if(row>=rows) return;
+      if(win.blink){ win.blinkTimer++; if(win.blinkTimer>110+Math.random()*90){win.lit=!win.lit;win.blinkTimer=0;} }
+      if(!win.lit) return;
+      skyCtx.fillStyle=`rgba(${160+Math.floor(Math.random()*40)},${190+Math.floor(Math.random()*40)},80,0.6)`;
+      skyCtx.fillRect(bx+pX+col*wW*1.9, by+pY+row*wH*1.65, wW, wH);
+    });
+    skyCtx.fillStyle='#111e30'; skyCtx.fillRect(bx+bw*0.48,by-12,2,12);
+    skyCtx.fillStyle=`rgba(255,45,85,${0.5+0.5*Math.sin(frameCount*0.05+b.x*10)})`;
+    skyCtx.beginPath(); skyCtx.arc(bx+bw/2,by-12,2,0,Math.PI*2); skyCtx.fill();
+  });
+
+  // Spawn
+  threatTimer++; if(threatTimer>70){spawnThreat();threatTimer=0;}
+  missileTimer++; if(missileTimer>55){fireMissile();missileTimer=0;}
+
+  // Missiles
+  for(let i=missiles.length-1;i>=0;i--){
+    const m=missiles[i]; m.x+=m.vx;
+    let hit=false;
+    for(let j=threats.length-1;j>=0;j--){
+      const t=threats[j];
+      const dx=(m.x-t.x)*W, dy=(m.y-t.y)*H;
+      if(Math.sqrt(dx*dx+dy*dy)<18){spawnExplosion(t.x,t.y);threats.splice(j,1);missiles.splice(i,1);hit=true;break;}
+    }
+    if(!hit){
+      if(m.x>1.1){missiles.splice(i,1);continue;}
+      const mx=m.x*W,my=m.y*H;
+      const mg=skyCtx.createLinearGradient(mx-8,my,mx+2,my);
+      mg.addColorStop(0,'rgba(0,229,255,0)'); mg.addColorStop(1,'rgba(0,229,255,0.9)');
+      skyCtx.strokeStyle=mg; skyCtx.lineWidth=2;
+      skyCtx.beginPath(); skyCtx.moveTo(mx-10,my); skyCtx.lineTo(mx+2,my); skyCtx.stroke();
+      skyCtx.beginPath(); skyCtx.arc(mx+2,my,2.5,0,Math.PI*2);
+      skyCtx.fillStyle='rgba(100,240,255,0.9)'; skyCtx.fill();
+    }
+  }
+
+  // Threats
+  for(let i=threats.length-1;i>=0;i--){
+    const t=threats[i]; t.x+=t.vx; t.y+=t.vy;
+    t.trail.push({x:t.x,y:t.y}); if(t.trail.length>16) t.trail.shift();
+    t.alpha-=0.003;
+    t.trail.forEach((pt,pi)=>{
+      const a=(pi/t.trail.length)*t.alpha*0.55;
+      skyCtx.beginPath(); skyCtx.arc(pt.x*W,pt.y*H,1.8,0,Math.PI*2);
+      skyCtx.fillStyle=`rgba(255,70,70,${a})`; skyCtx.fill();
+    });
+    const rg=skyCtx.createRadialGradient(t.x*W,t.y*H,0,t.x*W,t.y*H,t.size*2.5);
+    rg.addColorStop(0,`rgba(255,110,40,${t.alpha})`); rg.addColorStop(1,'transparent');
+    skyCtx.beginPath(); skyCtx.arc(t.x*W,t.y*H,t.size,0,Math.PI*2);
+    skyCtx.fillStyle=rg; skyCtx.fill();
+    if(t.x<-0.05||t.alpha<=0) threats.splice(i,1);
+  }
+
+  // Explosions
+  for(let i=explosions.length-1;i>=0;i--){
+    const ex=explosions[i]; ex.r+=0.003; ex.alpha-=0.04;
+    if(ex.alpha<=0){explosions.splice(i,1);continue;}
+    const exg=skyCtx.createRadialGradient(ex.x*W,ex.y*H,0,ex.x*W,ex.y*H,ex.r*W);
+    exg.addColorStop(0,`rgba(255,200,50,${ex.alpha*0.9})`);
+    exg.addColorStop(0.4,`rgba(255,80,20,${ex.alpha*0.6})`);
+    exg.addColorStop(1,'transparent');
+    skyCtx.beginPath(); skyCtx.arc(ex.x*W,ex.y*H,ex.r*W,0,Math.PI*2);
+    skyCtx.fillStyle=exg; skyCtx.fill();
+    ex.particles.forEach(p=>{
+      p.dist+=p.speed;
+      const px=ex.x*W+Math.cos(p.angle)*p.dist*W*0.5;
+      const py=ex.y*H+Math.sin(p.angle)*p.dist*H*0.5;
+      skyCtx.beginPath(); skyCtx.arc(px,py,1.5,0,Math.PI*2);
+      skyCtx.fillStyle=`rgba(255,180,50,${ex.alpha*0.8})`; skyCtx.fill();
+    });
+  }
+
+  // Plane
+  plane.x+=plane.vx; plane.wobble+=0.03;
+  plane.y=0.35+Math.sin(plane.wobble)*0.025;
+  if(plane.x>1.12) plane.x=-0.1;
+  plane.trail.push({x:plane.x,y:plane.y});
+  if(plane.trail.length>35) plane.trail.shift();
+  plane.trail.forEach((pt,pi)=>{
+    const a=(pi/plane.trail.length)*0.4, r=(pi/plane.trail.length)*2;
+    skyCtx.beginPath(); skyCtx.arc(pt.x*W,pt.y*H,r,0,Math.PI*2);
+    skyCtx.fillStyle=`rgba(0,229,255,${a})`; skyCtx.fill();
+  });
+
+  const px=plane.x*W, py=plane.y*H;
+  skyCtx.save(); skyCtx.translate(px,py); skyCtx.scale(1.3,1.3);
+  // Engine glow
+  const eg=skyCtx.createRadialGradient(-20,0,0,-20,0,28);
+  eg.addColorStop(0,'rgba(0,180,255,0.7)'); eg.addColorStop(0.5,'rgba(0,100,255,0.2)'); eg.addColorStop(1,'transparent');
+  skyCtx.fillStyle=eg; skyCtx.beginPath(); skyCtx.ellipse(-20,0,28,10,0,0,Math.PI*2); skyCtx.fill();
+  // Flame
+  const flame=skyCtx.createLinearGradient(-36,0,-16,0);
+  flame.addColorStop(0,'transparent'); flame.addColorStop(0.4,'rgba(255,140,0,0.9)'); flame.addColorStop(1,'rgba(0,200,255,0.6)');
+  skyCtx.fillStyle=flame; skyCtx.beginPath();
+  skyCtx.moveTo(-16,-3); skyCtx.lineTo(-38,0); skyCtx.lineTo(-16,3); skyCtx.closePath(); skyCtx.fill();
+  // Fuselage
+  const fl=skyCtx.createLinearGradient(0,-5,0,5);
+  fl.addColorStop(0,'#d8eaff'); fl.addColorStop(1,'#7a9abf');
+  skyCtx.fillStyle=fl; skyCtx.beginPath();
+  skyCtx.moveTo(22,0); skyCtx.lineTo(-2,-5); skyCtx.lineTo(-18,-3);
+  skyCtx.lineTo(-20,0); skyCtx.lineTo(-18,3); skyCtx.lineTo(-2,5); skyCtx.closePath(); skyCtx.fill();
+  // Wings
+  skyCtx.fillStyle='#8aaacf';
+  skyCtx.beginPath(); skyCtx.moveTo(4,-2); skyCtx.lineTo(-2,-18); skyCtx.lineTo(-12,-18); skyCtx.lineTo(-10,-2); skyCtx.closePath(); skyCtx.fill();
+  skyCtx.beginPath(); skyCtx.moveTo(4,2);  skyCtx.lineTo(-2,18);  skyCtx.lineTo(-12,18);  skyCtx.lineTo(-10,2);  skyCtx.closePath(); skyCtx.fill();
+  // Tail
+  skyCtx.fillStyle='#5a7aaa';
+  skyCtx.beginPath(); skyCtx.moveTo(-10,0); skyCtx.lineTo(-20,-11); skyCtx.lineTo(-20,0); skyCtx.closePath(); skyCtx.fill();
+  // Cockpit
+  const cg=skyCtx.createRadialGradient(10,-2,0,10,-2,5);
+  cg.addColorStop(0,'rgba(180,240,255,0.95)'); cg.addColorStop(1,'rgba(0,160,200,0.5)');
+  skyCtx.fillStyle=cg; skyCtx.beginPath(); skyCtx.ellipse(10,-1,5,3.5,0,0,Math.PI*2); skyCtx.fill();
+  // Nav light
+  skyCtx.fillStyle=`rgba(255,50,80,${0.5+0.5*Math.sin(frameCount*0.12)})`;
+  skyCtx.beginPath(); skyCtx.arc(-2,-18,2,0,Math.PI*2); skyCtx.fill();
+  skyCtx.restore();
+}
+
+drawSky();
+
+function enterGame() {
+  document.getElementById('launchBtn').disabled = true;
+  hideOptionsOverlay();
+  const intro = document.getElementById('introScreen');
+  intro.classList.add('fade-out');
+  setTimeout(() => {
+    introLoopToken++;
+    introRunning = false;
+    intro.style.display = 'none';
+    document.getElementById('gameScreen').style.display = 'block';
+    startBgCanvas();
+  }, 900);
+}
+
+// ══════════════════════════════════════════════════════════════
+//  BG CANVAS
+// ══════════════════════════════════════════════════════════════
+function startBgCanvas() {
+  if (bgCanvasStarted) return;
+  bgCanvasStarted = true;
+  const bc = document.getElementById('bgCanvas');
+  const bctx = bc.getContext('2d');
+  let bW, bH;
+  function resizeBg() { bW = bc.width = window.innerWidth; bH = bc.height = window.innerHeight; }
+  resizeBg();
+  window.addEventListener('resize', resizeBg);
+  const bgStars = Array.from({ length: 60 }, () => ({
+    x: Math.random(), y: Math.random(),
+    r: Math.random()*1.1+0.2, speed: Math.random()*0.00015+0.00003, alpha: Math.random()*0.3+0.05
+  }));
+  function drawBg() {
+    requestAnimationFrame(drawBg);
+    bctx.clearRect(0, 0, bW, bH);
+    bctx.strokeStyle = 'rgba(0,100,160,0.07)'; bctx.lineWidth = 1;
+    for(let c=0;c<=18;c++){ bctx.beginPath(); bctx.moveTo((c/18)*bW,0); bctx.lineTo((c/18)*bW,bH); bctx.stroke(); }
+    for(let r=0;r<=12;r++){ bctx.beginPath(); bctx.moveTo(0,(r/12)*bH); bctx.lineTo(bW,(r/12)*bH); bctx.stroke(); }
+    bgStars.forEach(s => {
+      s.x -= s.speed; if(s.x<0) s.x=1;
+      bctx.beginPath(); bctx.arc(s.x*bW,s.y*bH,s.r,0,Math.PI*2);
+      bctx.fillStyle=`rgba(0,229,255,${s.alpha})`; bctx.fill();
+    });
+  }
+  drawBg();
+}
+
+// ══════════════════════════════════════════════════════════════
+//  GAME LOGIC
+// ══════════════════════════════════════════════════════════════
+function currentLevel() { return SECURITY_LEVELS[secLevelIdx]; }
+
+function startGame() {
+  health       = 100;
+  score        = 0;
+  secLevelIdx  = 0;
+  deckIndex    = 0;
+  correctCount = 0;
+  wrongCount   = 0;
+  gameRunning  = true;
+  gamePaused   = false;
+  activeQuestion = false;
+  nextAttackRemaining = null;
+
+  buildDeck();   // fresh shuffled deck every game
+  updateUI();
+  updateSecLevelBar();
+  updateControlUI();
+
+  startBtn.style.display = 'none';
+  overlay.style.display  = 'none';
+  quitBtn.style.display  = 'none';
+  hidePauseOverlay();
+  hideOptionsOverlay();
+  feedbackEl.textContent = '';
+  logEl.innerHTML        = '';
+  choicesDiv.style.display = 'none';
+  timerWrap.style.display  = 'none';
+  clearNextAttack();
+  startMusic();
+
+  addLog(`🎯 Target score to WIN: ${WIN_SCORE} pts`, 'info');
+  addLog('Defense system online. Defend the city!', 'info');
+  nextAttack();
+}
+
+function nextAttack() {
+  if (!gameRunning || gamePaused) return;
+
+  // If full deck used, reshuffle and restart deck
+  if (deckIndex >= deck.length) {
+    buildDeck();
+    deckIndex = 0;
+    addLog('🔄 All threats cycled — reshuffling deck!', 'warn');
+  }
+
+  clearTimer();
+  clearNextAttack();
+  activeQuestion = true;
+  feedbackEl.textContent = '';
+  resetButtons();
+  document.getElementById('alertPanel').classList.remove('danger');
+
+  const attack = deck[deckIndex++];
+  alertType.textContent  = attack.type;
+  attackText.textContent = attack.description;
+  btn0.textContent = attack.options[0];
+  btn1.textContent = attack.options[1];
+  btn2.textContent = attack.options[2];
+
+  // Store correct index for this shuffled question
+  btn0.dataset.correct = attack.correct === 0 ? 'yes' : 'no';
+  btn1.dataset.correct = attack.correct === 1 ? 'yes' : 'no';
+  btn2.dataset.correct = attack.correct === 2 ? 'yes' : 'no';
+
+  // Save explanation and correct index on panel for chooseAction
+  document.getElementById('alertPanel').dataset.correct      = attack.correct;
+  document.getElementById('alertPanel').dataset.explanation  = attack.explanation;
+
+  choicesDiv.style.display = 'flex';
+  timerWrap.style.display  = 'block';
+  startTimer();
+  focusFirstButton(choicesDiv);
+}
+
+function chooseAction(index) {
+  if (!gameRunning || gamePaused) return;
+  clearTimer();
+  activeQuestion = false;
+
+  const panel       = document.getElementById('alertPanel');
+  const correctIdx  = parseInt(panel.dataset.correct);
+  const explanation = panel.dataset.explanation;
+  const btns        = [btn0, btn1, btn2];
+  btns.forEach(b => b.disabled = true);
+
+  if (index === correctIdx) {
+    playSfx('good');
+    btns[index].classList.add('correct');
+    const speedBonus = Math.max(0, timeLeft) * 4;
+    const levelMult  = secLevelIdx + 1;
+    const points     = (30 + speedBonus) * levelMult;
+    score += points;
+    correctCount++;
+    feedbackEl.style.color = 'var(--green)';
+    feedbackEl.textContent = explanation + ` (+${points} pts)`;
+    addLog(alertType.textContent.replace('🔴 ','') + ' — Resolved. +' + points + ' pts', 'good');
+    updateUI();
+    checkSecLevelUp();
+
+    // Check WIN condition
+    if (score >= WIN_SCORE) {
+      setTimeout(winGame, 1400);
+      return;
+    }
+    scheduleNext(1900);
+  } else {
+    playSfx('bad');
+    btns[index].classList.add('wrong');
+    btns[correctIdx].classList.add('correct');
+    panel.classList.add('danger');
+    health -= currentLevel().damage;
+    wrongCount++;
+    feedbackEl.style.color = 'var(--red)';
+    feedbackEl.textContent = '✘ Wrong! ' + explanation;
+    addLog(alertType.textContent.replace('🔴 ','') + ' — FAILED. -' + currentLevel().damage + '% health', 'bad');
+    shakePanel();
+    updateUI();
+    if (health <= 0) { health = 0; updateUI(); setTimeout(loseGame, 1200); return; }
+    scheduleNext(2400);
+  }
+}
+
+function startTimer(duration = currentLevel().timeLimit) {
+  clearTimer();
+  timeLeft = duration;
+  timerBar.style.transition = 'none';
+  timerBar.style.width      = Math.max(0, Math.min(100, (duration / currentLevel().timeLimit) * 100)) + '%';
+  timerBar.style.background = 'var(--accent)';
+  requestAnimationFrame(() => {
+    timerBar.style.transition = `width ${timeLeft}s linear`;
+    timerBar.style.width      = '0%';
+  });
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    if (timeLeft <= 3) timerBar.style.background = 'var(--red)';
+    if (timeLeft <= 0) { clearTimer(); timeExpired(); }
+  }, 1000);
+}
+
+function clearTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  timerBar.style.transition = 'none';
+  timerBar.style.background = 'var(--accent)';
+}
+
+function timeExpired() {
+  if (!gameRunning || gamePaused) return;
+  activeQuestion = false;
+  const panel      = document.getElementById('alertPanel');
+  const correctIdx = parseInt(panel.dataset.correct);
+  const explanation= panel.dataset.explanation;
+  [btn0,btn1,btn2].forEach(b => b.disabled = true);
+  [btn0,btn1,btn2][correctIdx].classList.add('correct');
+  panel.classList.add('danger');
+  const dmg = Math.round(currentLevel().damage * 0.75);
+  health -= dmg; wrongCount++;
+  playSfx('bad');
+  feedbackEl.style.color = 'var(--yellow)';
+  feedbackEl.textContent = `⏱ Time's up! -${dmg}% health. ` + explanation;
+  addLog(alertType.textContent.replace('🔴 ','') + ' — TIMED OUT. -' + dmg + '% health', 'bad');
+  shakePanel(); updateUI();
+  if (health <= 0) { health = 0; updateUI(); setTimeout(loseGame, 1200); return; }
+  scheduleNext(2400);
+}
+
+// ── Security Level Up ────────────────────────────────────────
+function checkSecLevelUp() {
+  if (secLevelIdx >= SECURITY_LEVELS.length - 1) return;
+  const next = SECURITY_LEVELS[secLevelIdx + 1];
+  if (score >= next.threshold) {
+    secLevelIdx++;
+    updateSecLevelBar();
+    showLevelUp();
+    addLog('🔒 SECURITY LEVEL UP → ' + currentLevel().name, 'info');
+  }
+}
+
+function showLevelUp() {
+  const lvl = currentLevel();
+  const isElite = lvl.name === 'ELITE';
+  levelupPopup.classList.toggle('elite-celebration', isElite);
+  levelupPopup.classList.remove('celebrate');
+  void levelupPopup.offsetWidth;
+  levelupPopup.classList.add('celebrate');
+  levelupIcon.textContent  = lvl.icon;
+  levelupName.textContent  = isElite ? 'ELITE LEVEL' : lvl.name;
+  levelupMsg2.textContent  = isElite
+    ? 'Congratulations, you reached the ELITE level.'
+    : lvl.msg;
+  levelupPopup.setAttribute('aria-label', isElite ? 'Congratulations, you reached the ELITE level' : lvl.name);
+  levelupPopup.style.display = 'flex';
+  setTimeout(() => { levelupPopup.style.display = 'none'; }, 2400);
+}
+
+function updateSecLevelBar() {
+  secLevelEl.textContent = secLevelIdx + 1;
+  const pct = (secLevelIdx / (SECURITY_LEVELS.length - 1)) * 100;
+  secFill.style.width = pct + '%';
+  for (let i = 0; i < SECURITY_LEVELS.length; i++) {
+    const badge = document.getElementById('badge' + (i+1));
+    if (i <= secLevelIdx) badge.classList.remove('locked');
+    else badge.classList.add('locked');
+  }
+}
+
+// ── Helpers ──────────────────────────────────────────────────
+function scheduleNext(delay) {
+  clearNextAttack();
+  nextAttackRemaining = delay;
+  nextAttackDeadline = Date.now() + delay;
+  nextAttackTimeout = setTimeout(() => {
+    nextAttackTimeout = null;
+    nextAttackRemaining = null;
+    if (gameRunning && !gamePaused) nextAttack();
+  }, delay);
+}
+
+function resetButtons() {
+  [btn0,btn1,btn2].forEach(b => {
+    b.classList.remove('correct','wrong');
+    b.disabled = false;
+  });
+}
+
+function updateUI() {
+  healthEl.textContent = Math.max(0, health);
+  scoreEl.textContent  = score;
+  const pct = Math.max(0, health);
+  healthBar.style.width = pct + '%';
+  if (pct > 60)      healthBar.style.background = 'linear-gradient(90deg,#00ff9d,#00e5ff)';
+  else if (pct > 30) healthBar.style.background = 'linear-gradient(90deg,#ffd600,#ff9800)';
+  else               healthBar.style.background = 'linear-gradient(90deg,#ff2d55,#ff6b35)';
+}
+
+function shakePanel() {
+  const p = document.getElementById('alertPanel');
+  p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake');
+}
+
+function addLog(msg, type='info') {
+  const ts = new Date().toTimeString().slice(0,8);
+  const e  = document.createElement('div');
+  e.className = 'entry ' + type;
+  e.innerHTML = `<span class="ts">[${ts}]</span><span class="msg">${msg}</span>`;
+  logEl.prepend(e);
+}
+
+function pauseGame() {
+  if (!gameRunning || gamePaused) return;
+  gamePaused = true;
+  if (timerInterval) clearTimer();
+  if (nextAttackTimeout) {
+    nextAttackRemaining = Math.max(0, nextAttackDeadline - Date.now());
+    clearNextAttack();
+  }
+  pauseOverlay.style.display = 'flex';
+  optionsOverlay.style.display = 'none';
+  choicesDiv.querySelectorAll('button').forEach(button => { button.disabled = true; });
+  stopMusic();
+  updateControlUI();
+  playSfx('ui');
+  focusFirstButton(pauseOverlay);
+}
+
+function resumeGame() {
+  if (!gameRunning || !gamePaused) return;
+  gamePaused = false;
+  hidePauseOverlay();
+  hideOptionsOverlay();
+  if (activeQuestion && choicesDiv.style.display !== 'none') {
+    resetButtons();
+    startTimer(timeLeft || currentLevel().timeLimit);
+    focusFirstButton(choicesDiv);
+  } else if (nextAttackRemaining != null) {
+    resumePendingAttack();
+  }
+  startMusic();
+  updateControlUI();
+  playSfx('ui');
+}
+
+function togglePause() {
+  if (gamePaused) resumeGame();
+  else pauseGame();
+}
+
+function openOptionsMenu() {
+  optionsReturnTarget = gameRunning ? 'pause' : 'main';
+  if (gameRunning && !gamePaused) pauseGame();
+  hidePauseOverlay();
+  showOptionsOverlay();
+  updateControlUI();
+  playSfx('ui');
+  focusFirstButton(optionsOverlay);
+}
+
+function closeOptionsMenu() {
+  hideOptionsOverlay();
+  if (optionsReturnTarget === 'pause' && gameRunning && gamePaused) {
+    showPauseOverlay();
+    focusFirstButton(pauseOverlay);
+  }
+  optionsReturnTarget = 'main';
+  updateControlUI();
+  playSfx('ui');
+}
+
+function toggleMusic() {
+  settings.musicEnabled = !settings.musicEnabled;
+  saveSettings();
+  if (settings.musicEnabled) startMusic();
+  else stopMusic();
+  updateControlUI();
+  playSfx('ui');
+}
+
+function toggleSfx() {
+  settings.sfxEnabled = !settings.sfxEnabled;
+  saveSettings();
+  updateControlUI();
+  if (settings.sfxEnabled) playSfx('ui');
+}
+
+function returnToMainMenu() {
+  gameRunning = false;
+  gamePaused = false;
+  activeQuestion = false;
+  clearTimer();
+  clearNextAttack();
+  stopMusic();
+  hidePauseOverlay();
+  hideOptionsOverlay();
+  overlay.style.display = 'none';
+  choicesDiv.style.display = 'none';
+  timerWrap.style.display = 'none';
+  startBtn.style.display = 'inline-block';
+  updateControlUI();
+  introLoopToken++;
+  introRunning = true;
+  document.getElementById('gameScreen').style.display = 'none';
+  document.getElementById('introScreen').style.display = 'block';
+  document.getElementById('launchBtn').disabled = false;
+  document.getElementById('introScreen').classList.remove('fade-out');
+  drawSky();
+  playSfx('ui');
+}
+
+// ══════════════════════════════════════════════════════════════
+//  WIN GAME
+// ══════════════════════════════════════════════════════════════
+function winGame() {
+  gameRunning = false;
+  gamePaused = false;
+  activeQuestion = false;
+  clearTimer();
+  clearNextAttack();
+  stopMusic();
+  choicesDiv.style.display = 'none';
+  timerWrap.style.display  = 'none';
+  quitBtn.style.display    = 'none';
+  updateControlUI();
+  addLog('🏆 CITY DEFENDED — Target score reached!', 'good');
+
+  overlayTitle.textContent = '🏆 CITY SAVED!';
+  overlayTitle.style.color = 'var(--green)';
+  overlayStats.innerHTML = `
+    <div class="ostat"><span class="ostat-val" style="color:var(--green)">${score}</span><span class="ostat-label">FINAL SCORE</span></div>
+    <div class="ostat"><span class="ostat-val" style="color:var(--green)">${correctCount}</span><span class="ostat-label">RESOLVED</span></div>
+    <div class="ostat"><span class="ostat-val" style="color:var(--red)">${wrongCount}</span><span class="ostat-label">FAILED</span></div>
+  `;
+  overlayMsg.innerHTML =
+    `You reached the winning score of <strong>${WIN_SCORE} pts</strong>!<br>` +
+    `Security Rank: <strong>${currentLevel().icon} ${currentLevel().name}</strong><br>` +
+    `The city is safe — for now.`;
+  overlay.style.display = 'flex';
+}
+
+// ══════════════════════════════════════════════════════════════
+//  LOSE GAME
+// ══════════════════════════════════════════════════════════════
+function loseGame() {
+  gameRunning = false;
+  gamePaused = false;
+  activeQuestion = false;
+  clearTimer();
+  clearNextAttack();
+  stopMusic();
+  choicesDiv.style.display = 'none';
+  timerWrap.style.display  = 'none';
+  quitBtn.style.display    = 'inline-block';
+  updateControlUI();
+  addLog('💀 GAME OVER — City has fallen. Final score: ' + score, 'bad');
+
+  overlayTitle.textContent = '💀 CITY FALLEN';
+  overlayTitle.style.color = 'var(--red)';
+  overlayStats.innerHTML = `
+    <div class="ostat"><span class="ostat-val" style="color:var(--accent)">${score}</span><span class="ostat-label">FINAL SCORE</span></div>
+    <div class="ostat"><span class="ostat-val" style="color:var(--green)">${correctCount}</span><span class="ostat-label">RESOLVED</span></div>
+    <div class="ostat"><span class="ostat-val" style="color:var(--red)">${wrongCount}</span><span class="ostat-label">FAILED</span></div>
+  `;
+  overlayMsg.innerHTML =
+    `Health dropped to <strong>0%</strong> — the city couldn't survive.<br>` +
+    `Security Rank Reached: <strong>${currentLevel().icon} ${currentLevel().name}</strong><br>` +
+    `Score needed to win: <strong>${WIN_SCORE} pts</strong>. You scored <strong>${score}</strong>.`;
+  overlay.style.display = 'flex';
+}
+
+function restartGame() {
+  overlayTitle.style.color = '';
+  quitBtn.style.display = 'none';
+  hidePauseOverlay();
+  hideOptionsOverlay();
+  startGame();
+}
+
+</script>
+</body>
+</html>
